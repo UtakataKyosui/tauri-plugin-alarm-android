@@ -114,6 +114,8 @@ jobs:
         working-directory: examples/tauri-app
         run: |
           pnpm install
+          # ロックファイルがないと、tauri のバージョンが npm 側と食い違っていると判定される
+          cargo generate-lockfile --manifest-path src-tauri/Cargo.toml
           pnpm tauri ios init --ci
           pnpm tauri ios build --debug --ci --target aarch64-sim
 
