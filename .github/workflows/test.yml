@@ -150,7 +150,7 @@ jobs:
             -destination "id=$DEVICE" -resultBundlePath "$RUNNER_TEMP/alarm.xcresult"
 
       - name: TEMP diagnostics
-        if: ${{ failure() }}
+        if: ${{ !cancelled() }}
         run: |
           xcrun simctl launch "$DEVICE" io.github.utakatakyosui.alarmexample || true
           sleep 5
