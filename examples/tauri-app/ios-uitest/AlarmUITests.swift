@@ -12,7 +12,7 @@ final class AlarmUITests: XCTestCase {
     setButton.tap()
 
     let allow = springboard.alerts.buttons["Allow"]
-    XCTAssertTrue(allow.waitForExistence(timeout: 20), springboard.debugDescription)
+    XCTAssertTrue(allow.waitForExistence(timeout: 20), app.debugDescription)
     allow.tap()
 
     // setAlarm の戻り値がログに出るまで待つ
