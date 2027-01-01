@@ -126,10 +126,31 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print NSAlarmKitUsageDescription' "$app/Info.plist"
           otool -l "$bin" | grep -B2 'AlarmKit.framework' | tee /dev/stderr | grep -q LC_LOAD_WEAK_DYLIB
 
-      # Tauri の Swift API (.tauri/tauri-api) は上のビルドで用意される
-      - name: Run Swift unit tests
-        working-directory: ios
+      - name: Boot an iOS 26 simulator
         run: |
           device=$(xcrun simctl list devices available --json |
             jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
-          xcodebuild test -scheme tauri-plugin-alarm -destination "id=$device"
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$device" -b
+
+      # Tauri の Swift API (.tauri/tauri-api) は上のビルドで用意される
+      - name: Run Swift unit tests
+        working-directory: ios
+        run: xcodebuild test -scheme tauri-plugin-alarm -destination "id=$DEVICE"
+
+      - name: Ring an alarm in the simulator
+        working-directory: examples/tauri-app
+        run: |
+          xcrun simctl install "$DEVICE" "$(find src-tauri/gen/apple/build -name '*.app' -type d | head -1)"
+          cd ios-uitest
+          xcodegen generate
+          xcodebuild test -project AlarmUITests.xcodeproj -scheme AlarmUITests \
+            -destination "id=$DEVICE" -resultBundlePath "$RUNNER_TEMP/alarm.xcresult"
+
+      - name: Upload the UI test result
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: alarm-uitest
+          path: ${{ runner.temp }}/alarm.xcresult
+          if-no-files-found: ignore
