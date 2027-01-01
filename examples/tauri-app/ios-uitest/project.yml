@@ -1,0 +1,22 @@
+# ビルド済みのサンプルアプリをシミュレータで操作し、AlarmKit のアラームが実際に鳴るかを確かめるテスト。
+# 使い方は .github/workflows/test.yml を参照。
+name: AlarmUITests
+options:
+  bundleIdPrefix: io.github.utakatakyosui
+  deploymentTarget:
+    iOS: "26.0"
+targets:
+  AlarmUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [AlarmUITests.swift]
+    settings:
+      GENERATE_INFOPLIST_FILE: true
+      CODE_SIGNING_ALLOWED: false
+schemes:
+  AlarmUITests:
+    build:
+      targets:
+        AlarmUITests: [test]
+    test:
+      targets: [AlarmUITests]

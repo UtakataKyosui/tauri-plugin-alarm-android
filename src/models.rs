@@ -18,11 +18,11 @@ pub struct SetAlarmRequest {
     pub exact: Option<bool>,
     /// Doze モード中でも発火させる（setExactAndAllowWhileIdle）。デフォルト: true
     pub allow_while_idle: Option<bool>,
-    /// 繰り返し間隔（ミリ秒）。省略時は一度だけ発火
+    /// 繰り返し間隔（ミリ秒）。省略時は一度だけ発火。iOS では 1 日と 7 日だけに対応
     pub repeat_interval_ms: Option<i64>,
     /// アラーム音声ファイルのパス（アプリ assets 内）。省略時はデフォルトアラーム音
     pub sound_uri: Option<String>,
-    /// スヌーズを有効にするか（デフォルト: false）
+    /// スヌーズを有効にするか（デフォルト: false）。iOS では未対応
     pub snooze_enabled: Option<bool>,
     /// スヌーズ時間（ミリ秒）。デフォルト 5分 = 300_000
     pub snooze_duration_ms: Option<u64>,
