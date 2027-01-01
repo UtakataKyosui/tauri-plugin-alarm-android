@@ -4,11 +4,11 @@ Default permissions for the alarm plugin. Grants access to all alarm management 
 
 #### This default permission set includes the following:
 
-- `allow-set_alarm`
-- `allow-cancel_alarm`
-- `allow-list_alarms`
-- `allow-check_exact_alarm_permission`
-- `allow-open_exact_alarm_settings`
+- `allow-set-alarm`
+- `allow-cancel-alarm`
+- `allow-list-alarms`
+- `allow-check-exact-alarm-permission`
+- `allow-open-exact-alarm-settings`
 
 ## Permission Table
 

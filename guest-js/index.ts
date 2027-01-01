@@ -29,7 +29,7 @@ export interface AlarmInfo {
   repeatDaysOfWeek?: number[]
 }
 
-/** Android AlarmManager のアラームタイプ */
+/** Android AlarmManager のアラームタイプ。iOS では常に "RTC_WAKEUP" として扱う */
 export type AlarmType =
   | 'RTC_WAKEUP'
   | 'RTC'
@@ -72,6 +72,7 @@ export interface SetAlarmOptions {
    * 繰り返し間隔（ミリ秒）
    * 省略すると一度だけ発火する。
    * 繰り返しアラームは Android 4.4+ では不正確なアラームになる。
+   * iOS では 1 日 (86_400_000) と 7 日 (604_800_000) だけに対応し、ほかの値はエラーになる。
    */
   repeatIntervalMs?: number
   /**
@@ -82,7 +83,7 @@ export interface SetAlarmOptions {
   soundUri?: string
   /**
    * スヌーズを有効にするか（デフォルト: false）
-   * true の場合、通知にスヌーズボタンが表示される。
+   * true の場合、通知にスヌーズボタンが表示される。iOS では未対応。
    */
   snoozeEnabled?: boolean
   /**
@@ -99,13 +100,15 @@ export interface SetAlarmOptions {
    * 繰り返す曜日リスト（0=日, 1=月, ..., 6=土）
    * 省略すると一度だけ発火する。
    * 例: [1, 3, 5] → 月・水・金に繰り返す
+   *
+   * iOS では時と分だけを使い、必ず次の該当曜日から鳴り始める。
    */
   repeatDaysOfWeek?: number[]
 }
 
 /** checkExactAlarmPermission() のレスポンス */
 export interface CheckPermissionResult {
-  /** 正確なアラームをスケジュール可能かどうか。Android 11 以下では常に true */
+  /** 正確なアラームをスケジュール可能かどうか。Android 11 以下では常に true、iOS 26 未満では常に false */
   canScheduleExactAlarms: boolean
 }
 
@@ -113,7 +116,7 @@ export interface CheckPermissionResult {
  * アラームをスケジュールする。
  *
  * Android では AlarmManager を使用してアラームを設定し、
- * 発火時に通知を表示する。
+ * 発火時に通知を表示する。iOS では AlarmKit を使用する（iOS 26 以上）。
  *
  * @example
  * ```ts
@@ -157,6 +160,7 @@ export async function listAlarms(): Promise<AlarmInfo[]> {
  *
  * Android 12 (API 31) 以上では SCHEDULE_EXACT_ALARM 権限が必要。
  * Android 11 以下では常に true を返す。
+ * iOS ではアラームの使用が許可済みかどうかを返す。
  */
 export async function checkExactAlarmPermission(): Promise<CheckPermissionResult> {
   return await invoke<CheckPermissionResult>(
@@ -166,7 +170,8 @@ export async function checkExactAlarmPermission(): Promise<CheckPermissionResult
 }
 
 /**
- * 正確なアラームの権限設定画面を開く（Android 12+ のみ有効）。
+ * 正確なアラームの権限設定画面を開く（Android 12+）。
+ * iOS では、まだ許可を聞いていなければ許可を求め、聞いたあとなら設定アプリを開く。
  *
  * @example
  * ```ts

@@ -11,6 +11,10 @@ on:
       - "**/Cargo.toml"
       - "**/build.gradle.kts"
       - "android/**"
+      - "ios/**"
+      - "permissions/**"
+      - "guest-js/**"
+      - "examples/**"
   pull_request:
     branches:
       - main
@@ -21,6 +25,10 @@ on:
       - "**/Cargo.toml"
       - "**/build.gradle.kts"
       - "android/**"
+      - "ios/**"
+      - "permissions/**"
+      - "guest-js/**"
+      - "examples/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -74,3 +82,54 @@ jobs:
 
       - name: Run Rust Tests
         run: cargo test
+
+  ios:
+    # AlarmKit には Xcode 26 以降（iOS 26 SDK）が必要
+    runs-on: macos-26
+    name: iOS Build and Test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: examples/tauri-app/src-tauri
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build the JS API
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the example app for the iOS simulator
+        working-directory: examples/tauri-app
+        run: |
+          pnpm install
+          pnpm tauri ios init --ci
+          pnpm tauri ios build --debug --ci --target aarch64-sim
+
+      # iOS 26 未満の端末でも起動できるよう、AlarmKit は弱リンクになっている必要がある
+      - name: Check that AlarmKit is weakly linked
+        working-directory: examples/tauri-app/src-tauri/gen/apple
+        run: |
+          app=$(find build -name '*.app' -type d | head -1)
+          bin="$app/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Info.plist")"
+          /usr/libexec/PlistBuddy -c 'Print NSAlarmKitUsageDescription' "$app/Info.plist"
+          otool -l "$bin" | grep -B2 'AlarmKit.framework' | tee /dev/stderr | grep -q LC_LOAD_WEAK_DYLIB
+
+      # Tauri の Swift API (.tauri/tauri-api) は上のビルドで用意される
+      - name: Run Swift unit tests
+        working-directory: ios
+        run: |
+          device=$(xcrun simctl list devices available --json |
+            jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild test -scheme tauri-plugin-alarm -destination "id=$device"

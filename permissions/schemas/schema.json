@@ -355,10 +355,10 @@
           "markdownDescription": "Denies the set_alarm command without any pre-configured scope."
         },
         {
-          "description": "Default permissions for the alarm plugin. Grants access to all alarm management commands.\n#### This default permission set includes:\n\n- `allow-set_alarm`\n- `allow-cancel_alarm`\n- `allow-list_alarms`\n- `allow-check_exact_alarm_permission`\n- `allow-open_exact_alarm_settings`",
+          "description": "Default permissions for the alarm plugin. Grants access to all alarm management commands.\n#### This default permission set includes:\n\n- `allow-set-alarm`\n- `allow-cancel-alarm`\n- `allow-list-alarms`\n- `allow-check-exact-alarm-permission`\n- `allow-open-exact-alarm-settings`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Default permissions for the alarm plugin. Grants access to all alarm management commands.\n#### This default permission set includes:\n\n- `allow-set_alarm`\n- `allow-cancel_alarm`\n- `allow-list_alarms`\n- `allow-check_exact_alarm_permission`\n- `allow-open_exact_alarm_settings`"
+          "markdownDescription": "Default permissions for the alarm plugin. Grants access to all alarm management commands.\n#### This default permission set includes:\n\n- `allow-set-alarm`\n- `allow-cancel-alarm`\n- `allow-list-alarms`\n- `allow-check-exact-alarm-permission`\n- `allow-open-exact-alarm-settings`"
         }
       ]
     }

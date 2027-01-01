@@ -1,54 +1,61 @@
 <script>
-  import Greet from './lib/Greet.svelte'
-  import { ping } from 'tauri-plugin-alarm-api'
+  import {
+    cancelAlarm,
+    checkExactAlarmPermission,
+    listAlarms,
+    openExactAlarmSettings,
+    setAlarm,
+  } from 'tauri-plugin-alarm-api'
 
-	let response = $state('')
+  const ALARM_ID = 1
+  let log = $state([])
 
-	function updateResponse(returnValue) {
-		response += `[${new Date().toLocaleTimeString()}] ` + (typeof returnValue === 'string' ? returnValue : JSON.stringify(returnValue)) + '<br>'
-	}
+  async function run(label, action) {
+    let result
+    try {
+      result = JSON.stringify((await action()) ?? 'OK')
+    } catch (error) {
+      result = `エラー: ${error}`
+    }
+    log = [`${new Date().toLocaleTimeString()} ${label}: ${result}`, ...log]
+  }
 
-	function _ping() {
-		ping("Pong!").then(updateResponse).catch(updateResponse)
-	}
+  const setOneMinuteAlarm = () =>
+    setAlarm({
+      id: ALARM_ID,
+      title: 'テストアラーム',
+      message: '1 分が経過しました',
+      triggerAtMs: Date.now() + 60_000,
+    })
 </script>
 
 <main class="container">
-  <h1>Welcome to Tauri!</h1>
+  <h1>Alarm Plugin</h1>
 
-  <div class="row">
-    <a href="https://vite.dev" target="_blank">
-      <img src="/vite.svg" class="logo vite" alt="Vite Logo" />
-    </a>
-    <a href="https://tauri.app" target="_blank">
-      <img src="/tauri.svg" class="logo tauri" alt="Tauri Logo" />
-    </a>
-    <a href="https://svelte.dev" target="_blank">
-      <img src="/svelte.svg" class="logo svelte" alt="Svelte Logo" />
-    </a>
+  <div class="actions">
+    <button onclick={() => run('許可の状態', checkExactAlarmPermission)}>許可の状態</button>
+    <button onclick={() => run('許可を求める', openExactAlarmSettings)}>許可を求める</button>
+    <button onclick={() => run('1 分後に鳴らす', setOneMinuteAlarm)}>1 分後に鳴らす</button>
+    <button onclick={() => run('一覧', listAlarms)}>一覧</button>
+    <button onclick={() => run('取り消す', () => cancelAlarm(ALARM_ID))}>取り消す</button>
   </div>
 
-  <p>
-    Click on the Tauri, Vite, and Svelte logos to learn more.
-  </p>
-
-  <div class="row">
-    <Greet />
-  </div>
-
-  <div>
-    <button onclick="{_ping}">Ping</button>
-    <div>{@html response}</div>
-  </div>
-
+  <ul>
+    {#each log as line}
+      <li>{line}</li>
+    {/each}
+  </ul>
 </main>
 
 <style>
-  .logo.vite:hover {
-    filter: drop-shadow(0 0 2em #747bff);
+  .actions {
+    display: grid;
+    gap: 0.75rem;
   }
 
-  .logo.svelte:hover {
-    filter: drop-shadow(0 0 2em #ff3e00);
+  ul {
+    padding-left: 1rem;
+    text-align: left;
+    overflow-wrap: anywhere;
   }
 </style>
