@@ -149,16 +149,6 @@ jobs:
           xcodebuild test -project AlarmUITests.xcodeproj -scheme AlarmUITests \
             -destination "id=$DEVICE" -resultBundlePath "$RUNNER_TEMP/alarm.xcresult"
 
-      - name: TEMP diagnostics
-        if: ${{ !cancelled() }}
-        run: |
-          xcrun simctl launch "$DEVICE" io.github.utakatakyosui.alarmexample || true
-          sleep 5
-          xcrun simctl io "$DEVICE" screenshot /tmp/s.png
-          sips -Z 700 -s format jpeg -s formatOptions 40 /tmp/s.png --out /tmp/s.jpg >/dev/null
-          echo SHOT_BEGIN; base64 -i /tmp/s.jpg | fold -w 200; echo SHOT_END
-          xcrun simctl spawn "$DEVICE" log show --last 6m --style compact --predicate 'process CONTAINS[c] "alarm" OR subsystem CONTAINS[c] "alarm" OR (process == "tauri-app" AND messageType >= 16) OR eventMessage CONTAINS[c] "AlarmKit"' | grep -v xctest | cut -c1-400 | tail -150
-
       - name: Upload the UI test result
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

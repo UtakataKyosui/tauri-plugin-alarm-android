@@ -41,7 +41,5 @@ final class AlarmUITests: XCTestCase {
     XCTAssertTrue(rang, springboard.debugDescription)
     XCTAssertGreaterThan(delay, -1, "指定した時刻より前に鳴っています")
     print("アラームは指定時刻の \(delay) 秒後に表示されました")
-    print("TEMP \(alarm.debugDescription)")
-    print("TEMPSHOT \(XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.05)!.base64EncodedString())")
   }
 }
